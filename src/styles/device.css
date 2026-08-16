@@ -1,3 +1,5 @@
+/* Locked phone preview: iPhone 15 · 393×852 · status bar always above UI */
+
 .iphone-stage {
   min-height: 100dvh;
   display: flex;
@@ -42,6 +44,8 @@
   width: 393px;
   height: 852px;
   position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 47px;
   background:
@@ -51,8 +55,29 @@
       transparent 35%
     ),
     linear-gradient(180deg, #03172b 0%, #00101d 100%);
-  --safe-top: 59px;
+  /* Status band is in-flow (59px). Body starts below it — do not reuse 59px here. */
+  --safe-top: 0px;
   --safe-bottom: 34px;
+}
+
+/* Hard-locked status band: time · Dynamic Island · signal/wifi/battery */
+.ios-status {
+  flex: 0 0 59px;
+  width: 100%;
+  height: 59px;
+  position: relative;
+  z-index: 20;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.iphone-15-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .iphone-15-side {
@@ -96,18 +121,6 @@
   height: 92px;
 }
 
-.ios-chrome {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 20;
-}
-
-.ios-status {
-  height: 59px;
-  position: relative;
-}
-
 .ios-time {
   position: absolute;
   left: 22px;
@@ -148,6 +161,8 @@
   height: 5px;
   border-radius: 100px;
   background: #f4f4f5;
+  z-index: 20;
+  pointer-events: none;
 }
 
 .iphone-caption {
@@ -156,35 +171,35 @@
   color: #7d8b9c;
 }
 
-@media (max-width: 430px) and (max-height: 932px) {
-  .iphone-stage {
-    padding: 0;
-    min-height: 100dvh;
-    gap: 0;
-    background: #00101d;
-  }
+/* Capacitor / real device only — never apply this in Cursor browser preview */
+html.native-shell .iphone-stage {
+  padding: 0;
+  min-height: 100dvh;
+  gap: 0;
+  background: #00101d;
+}
 
-  .iphone-15 {
-    transform: none;
-  }
+html.native-shell .iphone-15 {
+  transform: none;
+}
 
-  .iphone-15-bezel {
-    box-shadow: none;
-    border-radius: 0;
-    background: transparent;
-  }
+html.native-shell .iphone-15-bezel {
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+}
 
-  .iphone-15-screen {
-    width: 100vw;
-    height: 100dvh;
-    border-radius: 0;
-    --safe-top: env(safe-area-inset-top, 47px);
-    --safe-bottom: env(safe-area-inset-bottom, 34px);
-  }
+html.native-shell .iphone-15-screen {
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  --safe-top: env(safe-area-inset-top, 59px);
+  --safe-bottom: env(safe-area-inset-bottom, 34px);
+}
 
-  .iphone-15-side,
-  .ios-chrome,
-  .iphone-caption {
-    display: none;
-  }
+html.native-shell .iphone-15-side,
+html.native-shell .ios-status,
+html.native-shell .ios-home-indicator,
+html.native-shell .iphone-caption {
+  display: none;
 }

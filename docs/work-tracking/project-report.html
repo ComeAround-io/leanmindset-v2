@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeanMindset V2 — Project Report</title>
+  <style>
+    :root {
+      --bg: #fff;
+      --fg: #000;
+      --line: #000;
+      --muted: #444;
+      --track: #e5e5e5;
+      --fill: #000;
+      --col-item: 48%;
+      --col-status: 18%;
+      --col-progress: 34%;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
+    }
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 100vh;
+    }
+    header {
+      flex: 0 0 auto;
+      border-bottom: 2px solid var(--line);
+      padding: 16px 20px 12px;
+    }
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+      font-size: 13px;
+    }
+    .counts span strong { font-weight: 700; }
+    .table-shell {
+      flex: 1 1 auto;
+      position: relative;
+      overflow: auto;
+      min-height: 0;
+    }
+    table.report {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg);
+      border-bottom: 2px solid var(--line);
+      border-right: 1px solid var(--line);
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+    thead th:last-child { border-right: none; }
+    tbody td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 8px 12px;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    tbody td:last-child { border-right: none; }
+    tr.epic td { font-weight: 700; background: #f7f7f7; }
+    tr.feature td { font-weight: 600; }
+    tr.story td .item { padding-left: 16px; }
+    tr.task td .item { padding-left: 32px; color: var(--muted); }
+    .progress-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .pct {
+      flex: 0 0 3.2em;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .bar {
+      flex: 1 1 auto;
+      height: 8px;
+      max-width: 140px;
+      background: var(--track);
+      border: 1px solid var(--line);
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: var(--fill);
+    }
+    /* Full-height draggable separators */
+    .separators {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+    .sep {
+      pointer-events: auto;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      margin-left: -3px;
+      cursor: col-resize;
+      background: transparent;
+    }
+    .sep:hover,
+    .sep.active {
+      background: rgba(0, 0, 0, 0.12);
+    }
+    .sep::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3px;
+      width: 1px;
+      background: var(--line);
+    }
+    footer {
+      flex: 0 0 auto;
+      border-top: 2px solid var(--line);
+      padding: 8px 20px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>LeanMindset V2 — Project Report</h1>
+      <div class="counts" id="counts"></div>
+    </header>
+    <div class="table-shell" id="shell">
+      <table class="report" id="report">
+        <colgroup>
+          <col id="col-item" style="width: var(--col-item)" />
+          <col id="col-status" style="width: var(--col-status)" />
+          <col id="col-progress" style="width: var(--col-progress)" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Status</th>
+            <th>Progress</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="separators" id="separators" aria-hidden="true">
+        <div class="sep" data-after="0" title="Drag to resize"></div>
+        <div class="sep" data-after="1" title="Drag to resize"></div>
+      </div>
+    </div>
+    <footer>Fixed column lines on · Drag full-height separators to resize · Mirror: project-report.csv</footer>
+  </div>
+  <script>
+    // Keep in sync with project-report.csv / tracker.md
+    const ROWS = [
+      { type: "epic", item: "Workspace OS", status: "Done", progress: 100 },
+      { type: "feature", item: "Always-on rules", status: "Done", progress: 100 },
+      { type: "story", item: "Agent follows execution workflow every task", status: "Done", progress: 100 },
+      { type: "task", item: "Add workspace-execution rule", status: "Done", progress: 100 },
+      { type: "task", item: "Wire checklist states before/during/after", status: "Done", progress: 100 },
+      { type: "story", item: "Pro Budget Mode stays forced on", status: "Done", progress: 100 },
+      { type: "task", item: "Add pro-budget-mode rule", status: "Done", progress: 100 },
+      { type: "task", item: "Enforce pause after 2+ micro-tweaks", status: "Done", progress: 100 },
+      { type: "task", item: "Gate high-usage paths behind approval", status: "Done", progress: 100 },
+      { type: "story", item: "Broad prompts get coached tighter", status: "Done", progress: 100 },
+      { type: "task", item: "Add prompt-coaching rule", status: "Done", progress: 100 },
+      { type: "feature", item: "Work tracking", status: "Done", progress: 100 },
+      { type: "story", item: "Maintain Project > Epic > Feature > Story > Task docs", status: "Done", progress: 100 },
+      { type: "task", item: "Create tracker.md and roadmap.md", status: "Done", progress: 100 },
+      { type: "task", item: "Create README for quick commands", status: "Done", progress: 100 },
+      { type: "story", item: "Keep HTML and CSV reports in sync", status: "Done", progress: 100 },
+      { type: "task", item: "Build project-report.html (B/W, resizable columns)", status: "Done", progress: 100 },
+      { type: "task", item: "Build project-report.csv", status: "Done", progress: 100 },
+      { type: "epic", item: "Product", status: "Not started", progress: 0 },
+      { type: "feature", item: "Core product (TBD)", status: "Not started", progress: 0 },
+      { type: "story", item: "Define first product Feature scope", status: "Not started", progress: 0 },
+      { type: "task", item: "Capture initial Feature / Stories after re-scope", status: "Not started", progress: 0 },
+    ];
+
+    function renderCounts() {
+      const epics = ROWS.filter((r) => r.type === "epic").length;
+      const features = ROWS.filter((r) => r.type === "feature").length;
+      const stories = ROWS.filter((r) => r.type === "story").length;
+      const tasks = ROWS.filter((r) => r.type === "task").length;
+      const parts = [];
+      if (epics > 1) parts.push(`<span><strong>${epics}</strong> Epics</span>`);
+      parts.push(`<span><strong>${features}</strong> Features</span>`);
+      parts.push(`<span><strong>${stories}</strong> Stories</span>`);
+      parts.push(`<span><strong>${tasks}</strong> Tasks</span>`);
+      document.getElementById("counts").innerHTML = parts.join("");
+    }
+
+    function renderRows() {
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = ROWS.map((r) => {
+        const pct = Math.max(0, Math.min(100, Number(r.progress) || 0));
+        return `<tr class="${r.type}">
+          <td><span class="item">${escapeHtml(r.item)}</span></td>
+          <td>${escapeHtml(r.status)}</td>
+          <td>
+            <div class="progress-cell">
+              <span class="pct">${String(pct).padStart(2, "0")}%</span>
+              <span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function layoutSeparators() {
+      const table = document.getElementById("report");
+      const seps = document.querySelectorAll(".sep");
+      const ths = table.querySelectorAll("thead th");
+      let x = 0;
+      ths.forEach((th, i) => {
+        x += th.getBoundingClientRect().width;
+        if (seps[i]) {
+          const shellLeft = document.getElementById("shell").getBoundingClientRect().left;
+          seps[i].style.left = (x + table.getBoundingClientRect().left - shellLeft) + "px";
+        }
+      });
+    }
+
+    function initResize() {
+      const root = document.documentElement;
+      const shell = document.getElementById("shell");
+      let dragging = null;
+
+      document.querySelectorAll(".sep").forEach((sep) => {
+        sep.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          dragging = {
+            after: Number(sep.dataset.after),
+            startX: e.clientX,
+            item: parseFloat(getComputedStyle(root).getPropertyValue("--col-item")),
+            status: parseFloat(getComputedStyle(root).getPropertyValue("--col-status")),
+            progress: parseFloat(getComputedStyle(root).getPropertyValue("--col-progress")),
+          };
+          sep.classList.add("active");
+        });
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - dragging.startX;
+        const total = shell.clientWidth || 1;
+        const dPct = (dx / total) * 100;
+        const min = 12;
+        let item = dragging.item;
+        let status = dragging.status;
+        let progress = dragging.progress;
+
+        if (dragging.after === 0) {
+          item = clamp(dragging.item + dPct, min, 100 - min * 2);
+          const rem = 100 - item;
+          const ratio = dragging.status / (dragging.status + dragging.progress);
+          status = clamp(rem * ratio, min, rem - min);
+          progress = rem - status;
+        } else {
+          status = clamp(dragging.status + dPct, min, 100 - dragging.item - min);
+          progress = 100 - dragging.item - status;
+        }
+
+        root.style.setProperty("--col-item", item + "%");
+        root.style.setProperty("--col-status", status + "%");
+        root.style.setProperty("--col-progress", progress + "%");
+        layoutSeparators();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!dragging) return;
+        document.querySelectorAll(".sep").forEach((s) => s.classList.remove("active"));
+        dragging = null;
+      });
+
+      window.addEventListener("resize", layoutSeparators);
+    }
+
+    function clamp(n, a, b) {
+      return Math.max(a, Math.min(b, n));
+    }
+
+    renderCounts();
+    renderRows();
+    initResize();
+    requestAnimationFrame(layoutSeparators);
+  </script>
+</body>
+</html>

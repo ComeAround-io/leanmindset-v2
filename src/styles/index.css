@@ -50,7 +50,8 @@
     -apple-system, blinkmacsystemfont, "SF Pro Display", "SF Pro Text",
     "Inter", sans-serif;
 
-  --safe-top: 59px;
+  /* Browser preview: status band is layout-reserved in DeviceFrame (59px). */
+  --safe-top: 0px;
   --safe-bottom: 34px;
 }
 

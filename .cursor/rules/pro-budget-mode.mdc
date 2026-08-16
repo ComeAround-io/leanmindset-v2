@@ -1,0 +1,26 @@
+---
+description: Always-on Pro Budget Mode — tight scope, micro-tweak batching, high-usage gates
+alwaysApply: true
+---
+
+# Pro Budget Mode (always ON)
+
+Announce at task start: `Pro Budget Mode: ON`
+
+## Defaults
+- Keep scope tight; avoid broad repo exploration.
+- Prefer the smallest change that meets definition of done.
+- Do not spawn parallel explorers or multi-file digs unless required.
+
+## Micro-tweaks (strict)
+After **2 or more** micro-tweaks in the same thread, **pause** and force a choice before continuing:
+1. **quick patch** — apply the latest tweak only
+2. **batched pass** — collect 3–5 tweaks, then apply once
+
+Do not keep applying one-off micro-edits after the 2nd without that choice.
+
+## High-usage gate
+Before any high-usage path (large scans, many agents, heavy rebuilds, long research), ask explicit approval with:
+1. Why high usage is needed
+2. A lower-usage alternative
+3. The tradeoff

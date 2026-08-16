@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   BatteryLow,
   Clock3,
-  Cookie,
   Plane,
   SlidersHorizontal,
   Utensils,
@@ -13,6 +12,7 @@ import CoachHeader from "../components/CoachHeader";
 import CoachMessageBubble from "../components/CoachMessageBubble";
 import CoachQuickAction from "../components/CoachQuickAction";
 import CoachReflectionCard from "../components/CoachReflectionCard";
+import { IconMuffin } from "../components/coachIcons";
 import {
   createAssistantMessage,
   createUserMessage,
@@ -28,7 +28,6 @@ import "../styles/coach.css";
 const actionIcons = {
   utensils: Utensils,
   clock: Clock3,
-  cake: Cookie,
   sliders: SlidersHorizontal,
   plane: Plane,
   battery: BatteryLow,
@@ -48,12 +47,15 @@ export default function CoachScreen({
   const [messages, setMessages] = useState<CoachMessage[]>(initialMessages);
   const [typing, setTyping] = useState(false);
   const [reflection, setReflection] = useState<ReflectionId | null>(null);
+  const [composerFocused, setComposerFocused] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
+  const blurTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!composerFocused) return;
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, typing]);
+  }, [messages, typing, composerFocused]);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -73,8 +75,28 @@ export default function CoachScreen({
       document.documentElement.classList.remove("keyboard-open");
       document.documentElement.style.removeProperty("--keyboard-inset");
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      if (blurTimerRef.current) window.clearTimeout(blurTimerRef.current);
     };
   }, []);
+
+  function handleComposerFocusChange(focused: boolean) {
+    if (blurTimerRef.current) {
+      window.clearTimeout(blurTimerRef.current);
+      blurTimerRef.current = null;
+    }
+
+    if (focused) {
+      setComposerFocused(true);
+      onComposerFocusChange?.(true);
+      return;
+    }
+
+    // Delay blur so send tap still works; then restore panels.
+    blurTimerRef.current = window.setTimeout(() => {
+      setComposerFocused(false);
+      onComposerFocusChange?.(false);
+    }, 160);
+  }
 
   function sendMessage(text: string) {
     if (typing) return;
@@ -102,10 +124,14 @@ export default function CoachScreen({
   }, [incomingMessage]);
 
   return (
-    <div className="coach-screen">
-      <div className="coach-scroll">
+    <div className={`coach-screen${composerFocused ? " is-composing" : ""}`}>
+      <div className="coach-top">
         <CoachHeader />
-        <CoachFocusCard />
+        <div className="coach-header-rule" aria-hidden="true" />
+      </div>
+
+      <div className="coach-scroll">
+        {!composerFocused && <CoachFocusCard />}
 
         <div className="coach-thread">
           {messages.map((message) => (
@@ -125,31 +151,44 @@ export default function CoachScreen({
           <div ref={endRef} />
         </div>
 
-        <h2 className="coach-ask-heading">Ask your coach</h2>
-        <div className="coach-quick-grid">
-          {quickActions.map((action) => {
-            const Icon = actionIcons[action.icon];
-            return (
-              <CoachQuickAction
-                key={action.id}
-                label={action.label}
-                color={action.color}
-                icon={<Icon size={15} strokeWidth={1.9} />}
-                onClick={() => sendMessage(action.message)}
-              />
-            );
-          })}
-        </div>
+        {!composerFocused && (
+          <>
+            <h2 className="coach-ask-heading">Ask your coach</h2>
+            <div className="coach-quick-grid">
+              {quickActions.map((action) => {
+                const icon =
+                  action.icon === "cake" ? (
+                    <IconMuffin size={15} />
+                  ) : (
+                    (() => {
+                      const LucideIcon = actionIcons[action.icon];
+                      return <LucideIcon size={15} strokeWidth={1.9} />;
+                    })()
+                  );
 
-        <CoachReflectionCard
-          selected={reflection}
-          onSelect={(id) => setReflection((current) => (current === id ? null : id))}
-        />
+                return (
+                  <CoachQuickAction
+                    key={action.id}
+                    label={action.label}
+                    color={action.color}
+                    icon={icon}
+                    onClick={() => sendMessage(action.message)}
+                  />
+                );
+              })}
+            </div>
+
+            <CoachReflectionCard
+              selected={reflection}
+              onSelect={(id) => setReflection((current) => (current === id ? null : id))}
+            />
+          </>
+        )}
       </div>
 
       <CoachComposer
         onSend={sendMessage}
-        onFocusChange={onComposerFocusChange}
+        onFocusChange={handleComposerFocusChange}
       />
     </div>
   );

@@ -11,7 +11,6 @@ import {
   defaultNutrition,
   dinnerIdeas,
   groceryItems as grocerySeed,
-  groceryPreviewNames,
   parseMealDescription,
   proteinShort,
   type GroceryItem,
@@ -272,11 +271,7 @@ export default function MealsScreen({ onAskCoach }: MealsScreenProps) {
           }}
           onViewAll={() => setView("all")}
         />
-        <GroceryPreviewCard
-          names={groceryPreviewNames}
-          itemCount={groceries.length}
-          onGenerate={() => setView("grocery")}
-        />
+        <GroceryPreviewCard onGenerate={() => setView("grocery")} />
       </div>
     </div>
   );

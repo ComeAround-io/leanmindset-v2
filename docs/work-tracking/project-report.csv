@@ -1,0 +1,24 @@
+Item,Type,Status,Progress,Parent
+LeanMindset V2,Project,Active,50%,
+Workspace OS,Epic,Done,100%,LeanMindset V2
+Always-on rules,Feature,Done,100%,Workspace OS
+Agent follows execution workflow every task,Story,Done,100%,Always-on rules
+Add workspace-execution rule,Task,Done,100%,Agent follows execution workflow every task
+Wire checklist states before/during/after,Task,Done,100%,Agent follows execution workflow every task
+Pro Budget Mode stays forced on,Story,Done,100%,Always-on rules
+Add pro-budget-mode rule,Task,Done,100%,Pro Budget Mode stays forced on
+Enforce pause after 2+ micro-tweaks,Task,Done,100%,Pro Budget Mode stays forced on
+Gate high-usage paths behind approval,Task,Done,100%,Pro Budget Mode stays forced on
+Broad prompts get coached tighter,Story,Done,100%,Always-on rules
+Add prompt-coaching rule,Task,Done,100%,Broad prompts get coached tighter
+Work tracking,Feature,Done,100%,Workspace OS
+Maintain Project > Epic > Feature > Story > Task docs,Story,Done,100%,Work tracking
+Create tracker.md and roadmap.md,Task,Done,100%,Maintain Project > Epic > Feature > Story > Task docs
+Create README for quick commands,Task,Done,100%,Maintain Project > Epic > Feature > Story > Task docs
+Keep HTML and CSV reports in sync,Story,Done,100%,Work tracking
+Build project-report.html (B/W, resizable columns),Task,Done,100%,Keep HTML and CSV reports in sync
+Build project-report.csv,Task,Done,100%,Keep HTML and CSV reports in sync
+Product,Epic,Not started,0%,LeanMindset V2
+Core product (TBD),Feature,Not started,0%,Product
+Define first product Feature scope,Story,Not started,0%,Core product (TBD)
+Capture initial Feature / Stories after re-scope,Task,Not started,0%,Define first product Feature scope

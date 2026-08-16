@@ -1,0 +1,25 @@
+---
+description: Always-on task execution workflow with live checklist reporting
+alwaysApply: true
+---
+
+# Workspace Execution
+
+Start every task with: `Pro Budget Mode: ON`
+
+## Before work
+Restate the user request as 3–5 short bullets.
+
+## During work
+Show a live checklist using only these states:
+- `[ ]` not started
+- `[-]` in progress
+- `[x]` done
+
+Update states as you go. Do not ask for approval unless the request is risky or ambiguous.
+
+## After work
+Return the same checklist fully checked, or mark blockers clearly (what blocked, what is needed).
+
+## Scope
+Keep changes tight to the stated bullets. Prefer direct implementation over exploration.

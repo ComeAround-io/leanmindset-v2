@@ -1,0 +1,14 @@
+---
+description: Locked iPhone 15 phone-app preview — always open framed UI under status bar
+alwaysApply: true
+---
+
+# Phone App Preview (locked)
+
+Whenever the user asks to show / open / preview the phone app, screen, or UI:
+
+1. Ensure Vite is running (`npm run dev` on port **5173**).
+2. Open **exactly**: `http://localhost:5173/` via Cursor browser (`open_resource`).
+3. Do **not** open bare mobile fullscreen, `iphone15.html` wrappers, or other ports.
+4. Expected chrome (hard-coded in `DeviceFrame`): **iPhone 15 · 393×852**, with time / Dynamic Island / battery **above** all app screens. Content must never paint under the status band.
+5. Do not remove or bypass `.ios-status` / in-flow status layout for browser preview. Only `html.native-shell` (Capacitor) hides fake chrome.

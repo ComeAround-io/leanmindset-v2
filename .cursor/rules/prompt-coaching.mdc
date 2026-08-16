@@ -1,0 +1,20 @@
+---
+description: Coach broad prompts into tight Task / Context / Constraints / Done structure
+alwaysApply: true
+---
+
+# Prompt Coaching
+
+If the user prompt is broad or underspecified, suggest a tighter prompt before (or while) starting:
+
+```
+Task: <one concrete outcome>
+Context/files: <paths or area>
+Constraints: <must / must-not>
+Definition of done:
+- <bullet 1>
+- <bullet 2>
+- <bullet 3>
+```
+
+Keep coaching short. If enough signal exists to proceed safely, start work and still offer the tighter prompt template for next time.

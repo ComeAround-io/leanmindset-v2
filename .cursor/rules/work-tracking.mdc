@@ -1,0 +1,38 @@
+---
+description: Project hierarchy tracking, report outputs, and quick commands
+alwaysApply: true
+---
+
+# Work Tracking
+
+## Hierarchy
+`Project > Epic > Feature > Story > Task`
+
+Naming:
+- Project / Epic / Feature = short labels
+- Story / Task = short, clear statements
+
+Record updates continuously in `docs/work-tracking/`.
+
+## Progress reports
+Show a **full** progress report only at:
+- start of day
+- end of day
+- when user asks `show progress` / `progress now` / `show progress report`
+
+Otherwise keep tracker updates quiet (edit docs; don’t dump the full report).
+
+## Report files (keep in sync)
+- `docs/work-tracking/project-report.html`
+- `docs/work-tracking/project-report.csv`
+
+HTML requirements: black/white theme; fixed column lines; draggable full-height separators; columns Item | Status | Progress (`NN%` + short bar); top counts for Features, Stories, Tasks; Epic count only if >1 epic.
+
+## Quick commands
+| Command | Action |
+|--------|--------|
+| `progress now` / `show progress` / `show progress report` | Full progress report |
+| `show roadmap` | Roadmap view from tracker |
+| `daily close` | End-of-day report + sync HTML/CSV |
+| `re-scope` | Tighten active Feature/Story/Task scope |
+| `show phone` / open app UI | Open `http://localhost:5173/` (locked iPhone 15 frame) |
