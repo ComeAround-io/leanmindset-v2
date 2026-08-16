@@ -1,0 +1,190 @@
+.iphone-stage {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 16px;
+  background: #07090c;
+}
+
+.iphone-scale-slot {
+  width: calc(393px * var(--iphone-scale, 1));
+  height: calc(852px * var(--iphone-scale, 1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iphone-15 {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  flex-shrink: 0;
+  transform: scale(var(--iphone-scale, 1));
+  transform-origin: center center;
+}
+
+.iphone-15-bezel {
+  width: 393px;
+  height: 852px;
+  padding: 0;
+  background: #0c0c0e;
+  border-radius: 55px;
+  box-shadow:
+    0 0 0 11px #1b1b1f,
+    0 0 0 12px #3a3a40,
+    0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+.iphone-15-screen {
+  width: 393px;
+  height: 852px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 47px;
+  background:
+    radial-gradient(
+      circle at 50% -5%,
+      rgba(25, 85, 165, 0.13),
+      transparent 35%
+    ),
+    linear-gradient(180deg, #03172b 0%, #00101d 100%);
+  --safe-top: 59px;
+  --safe-bottom: 34px;
+}
+
+.iphone-15-side {
+  position: absolute;
+  width: 3px;
+  z-index: 2;
+}
+
+.iphone-15-side-left {
+  left: -14px;
+  top: 148px;
+}
+
+.iphone-15-silent,
+.iphone-15-btn,
+.iphone-15-power {
+  display: block;
+  background: #2a2a2e;
+  border-radius: 2px;
+}
+
+.iphone-15-silent {
+  width: 3px;
+  height: 28px;
+  margin-bottom: 18px;
+}
+
+.iphone-15-btn {
+  width: 3px;
+  height: 52px;
+  margin-bottom: 10px;
+}
+
+.iphone-15-side-right {
+  right: -14px;
+  top: 210px;
+}
+
+.iphone-15-power {
+  width: 3px;
+  height: 92px;
+}
+
+.ios-chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.ios-status {
+  height: 59px;
+  position: relative;
+}
+
+.ios-time {
+  position: absolute;
+  left: 22px;
+  top: 16px;
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 600;
+  letter-spacing: -0.32px;
+  color: #ffffff;
+}
+
+.ios-island {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 125px;
+  height: 36px;
+  background: #000000;
+  border-radius: 20px;
+}
+
+.ios-status-right {
+  position: absolute;
+  right: 18px;
+  top: 17px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ios-home-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  border-radius: 100px;
+  background: #f4f4f5;
+}
+
+.iphone-caption {
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  color: #7d8b9c;
+}
+
+@media (max-width: 430px) and (max-height: 932px) {
+  .iphone-stage {
+    padding: 0;
+    min-height: 100dvh;
+    gap: 0;
+    background: #00101d;
+  }
+
+  .iphone-15 {
+    transform: none;
+  }
+
+  .iphone-15-bezel {
+    box-shadow: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .iphone-15-screen {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    --safe-top: env(safe-area-inset-top, 47px);
+    --safe-bottom: env(safe-area-inset-bottom, 34px);
+  }
+
+  .iphone-15-side,
+  .ios-chrome,
+  .iphone-caption {
+    display: none;
+  }
+}

@@ -1,0 +1,113 @@
+:root {
+  --background-top: #03172b;
+  --background-bottom: #00101d;
+
+  --surface: #071827;
+  --surface-raised: #0a1b2d;
+  --surface-highlight: #0a2038;
+
+  --border: rgba(150, 170, 200, 0.16);
+  --border-subtle: rgba(135, 155, 185, 0.14);
+  --border-blue: rgba(52, 112, 255, 0.55);
+  --border-blue-strong: rgba(55, 120, 255, 0.65);
+
+  --text-primary: #f5f7fb;
+  --text-secondary: #a0aec3;
+  --text-muted: #68778c;
+  --text-subtitle: #96a6bd;
+
+  --blue: #3778ff;
+  --blue-bright: #4a86ff;
+  --blue-dark: #153f9e;
+
+  --green: #35d07f;
+  --yellow: #f3bc40;
+  --purple: #9d6cff;
+
+  --lm-bg-top: #03172b;
+  --lm-bg-bottom: #00101d;
+  --lm-surface: #071827;
+  --lm-surface-2: #091c30;
+  --lm-surface-3: #0c213a;
+  --lm-border: rgba(140, 160, 190, 0.14);
+  --lm-divider: rgba(140, 160, 190, 0.1);
+  --lm-border-blue: rgba(55, 120, 255, 0.5);
+  --lm-text: #f5f7fb;
+  --lm-text-secondary: #9aa9bf;
+  --lm-text-muted: #6e7d92;
+  --lm-blue: #3778ff;
+  --lm-blue-bright: #4b84ff;
+  --lm-blue-dark: #153f9c;
+  --lm-green: #32d17d;
+  --lm-yellow: #f5b83d;
+  --lm-purple: #9a6cff;
+  --lm-red: #ff5e72;
+
+  --nav-inactive-icon: #6f7d92;
+  --nav-inactive-text: #768499;
+
+  --font:
+    -apple-system, blinkmacsystemfont, "SF Pro Display", "SF Pro Text",
+    "Inter", sans-serif;
+
+  --safe-top: 59px;
+  --safe-bottom: 34px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: #07090c;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.app-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.placeholder-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 24px) 24px 24px;
+  text-align: center;
+}
+
+.placeholder-screen h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.placeholder-screen p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}

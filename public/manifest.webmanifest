@@ -1,0 +1,10 @@
+{
+  "name": "Lean Mindset",
+  "short_name": "Lean Mindset",
+  "description": "Know what's driving your progress.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#00101D",
+  "theme_color": "#03172B",
+  "orientation": "portrait"
+}
