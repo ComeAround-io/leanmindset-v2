@@ -53,7 +53,7 @@ workflows:
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
             --create \
-            --certificate-key=/tmp/certificate_private_key_rsa.pem
+            --certificate-key=@file:/tmp/certificate_private_key_rsa.pem
       - name: Add certificates to keychain
         script: keychain add-certificates
       - name: Apply profiles to Xcode project
