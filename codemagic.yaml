@@ -5,7 +5,7 @@
 # Codemagic app settings:
 # 1) Integrations → App Store Connect named exactly "VeriXLabs"
 # 2) Environment variables group "ios_credentials"
-#      CERTIFICATE_PRIVATE_KEY = RSA PEM (Secret)
+#      CERTIFICATE_PRIVATE_KEY = base64 of the RSA PEM (one line, Secret)
 # Never put Apple passwords or .p8 keys in this repo.
 
 workflows:
@@ -36,9 +36,24 @@ workflows:
         script: keychain initialize
       - name: Fetch signing files from Apple
         script: |
+          python3 - <<'PY'
+          import base64, os, pathlib
+          raw = os.environ["CERTIFICATE_PRIVATE_KEY"].strip()
+          pem = pathlib.Path("/tmp/certificate_private_key.pem")
+          try:
+              decoded = base64.b64decode(raw, validate=True)
+              if b"BEGIN" in decoded:
+                  pem.write_bytes(decoded)
+              else:
+                  raise ValueError("not pem")
+          except Exception:
+              pem.write_text(raw.replace("\\n", "\n") + "\n")
+          PY
+          openssl rsa -in /tmp/certificate_private_key.pem -traditional -out /tmp/certificate_private_key_rsa.pem
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
-            --create
+            --create \
+            --certificate-key=/tmp/certificate_private_key_rsa.pem
       - name: Add certificates to keychain
         script: keychain add-certificates
       - name: Apply profiles to Xcode project
