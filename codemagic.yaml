@@ -1,0 +1,58 @@
+# Lean Mindset only. Do not connect or run this on ComeAround.
+# GitHub: LeanMindsetLabs/leanmindset-v2
+# Bundle ID: app.leanmindset.labs
+#
+# Codemagic app settings:
+# 1) Integrations → App Store Connect named exactly "VeriXLabs"
+# 2) Environment variables group "ios_credentials"
+#      CERTIFICATE_PRIVATE_KEY = RSA PEM (Secret)
+# Never put Apple passwords or .p8 keys in this repo.
+
+workflows:
+  ios-testflight:
+    name: Lean Mindset · TestFlight
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: VeriXLabs
+    environment:
+      groups:
+        - ios_credentials
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        BUNDLE_ID: app.leanmindset.labs
+      node: 22
+    scripts:
+      - name: Install JS deps
+        script: npm ci
+      - name: Capacitor sync
+        script: npx cap sync ios
+      - name: Set build number
+        script: |
+          cd ios/App
+          agvtool new-version -all ${BUILD_NUMBER:-2}
+      - name: Set up keychain
+        script: keychain initialize
+      - name: Fetch signing files from Apple
+        script: |
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+      - name: Add certificates to keychain
+        script: keychain add-certificates
+      - name: Apply profiles to Xcode project
+        script: xcode-project use-profiles
+      - name: Build ipa
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
