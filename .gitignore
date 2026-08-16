@@ -13,3 +13,4 @@ ios/App/build
 ios/DerivedData
 ios/App/Pods
 xcuserdata
+secrets
