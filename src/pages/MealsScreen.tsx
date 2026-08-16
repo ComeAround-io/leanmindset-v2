@@ -6,6 +6,7 @@ import MealRecommendationCarousel from "../components/MealRecommendationCarousel
 import MealsHeader from "../components/MealsHeader";
 import NutritionInsightCard from "../components/NutritionInsightCard";
 import NutritionSummaryCard from "../components/NutritionSummaryCard";
+import UiVariantToggle from "../components/UiVariantToggle";
 import {
   addLoggedMeal,
   defaultNutrition,
@@ -17,15 +18,23 @@ import {
   type MealRecommendation,
   type Nutrition,
 } from "../services/mealsService";
+import type { MealsUiVariant } from "./MealsLogScreen";
 import "../styles/meals.css";
+import "../styles/meals-log.css";
 
 type MealsView = "main" | "describe" | "photo" | "detail" | "all" | "grocery";
 
 type MealsScreenProps = {
   onAskCoach: (message: string) => void;
+  mealsVariant?: MealsUiVariant;
+  onMealsVariantChange?: (next: MealsUiVariant) => void;
 };
 
-export default function MealsScreen({ onAskCoach }: MealsScreenProps) {
+export default function MealsScreen({
+  onAskCoach,
+  mealsVariant = "classic",
+  onMealsVariantChange,
+}: MealsScreenProps) {
   const [view, setView] = useState<MealsView>("main");
   const [nutrition, setNutrition] = useState<Nutrition>(defaultNutrition);
   const [description, setDescription] = useState("");
@@ -224,6 +233,19 @@ export default function MealsScreen({ onAskCoach }: MealsScreenProps) {
 
   return (
     <div className="meals-screen">
+      {onMealsVariantChange ? (
+        <div className="meals-classic-bar">
+          <UiVariantToggle
+            label="Meals layout"
+            value={mealsVariant}
+            onChange={onMealsVariantChange}
+            options={[
+              { id: "classic", label: "Classic" },
+              { id: "log", label: "Meals Log" },
+            ]}
+          />
+        </div>
+      ) : null}
       <input
         ref={fileRef}
         type="file"

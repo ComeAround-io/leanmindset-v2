@@ -1,13 +1,17 @@
 import { useState } from "react";
 import BottomNavigation from "./components/BottomNavigation";
 import DeviceFrame from "./components/DeviceFrame";
+import { MealsLogProvider } from "./context/MealsLogContext";
 import { useProfile } from "./hooks/useProfile";
 import AppSettingsScreen from "./pages/AppSettingsScreen";
 import CoachScreen from "./pages/CoachScreen";
+import DailyCheckInScreen, { type CoachUiVariant } from "./pages/DailyCheckInScreen";
 import HelpSupportScreen from "./pages/HelpSupportScreen";
+import HomeScreen from "./pages/HomeScreen";
 import IntegrationsScreen from "./pages/IntegrationsScreen";
 import LeanScoreScreen from "./pages/LeanScoreScreen";
 import LoginScreen from "./pages/LoginScreen";
+import MealsLogScreen, { type MealsUiVariant } from "./pages/MealsLogScreen";
 import MealsScreen from "./pages/MealsScreen";
 import MeasurementsScreen from "./pages/MeasurementsScreen";
 import ProfileSettingsScreen from "./pages/ProfileSettingsScreen";
@@ -30,6 +34,8 @@ export default function App() {
   const [trainReturnTab, setTrainReturnTab] = useState<TabId>("progress");
   const [progressStack, setProgressStack] = useState<ProgressView[]>(["profile"]);
   const [weekReview, setWeekReview] = useState<number | null>(null);
+  const [mealsVariant, setMealsVariant] = useState<MealsUiVariant>("classic");
+  const [coachVariant, setCoachVariant] = useState<CoachUiVariant>("chat");
   const progressView = progressStack[progressStack.length - 1];
 
   function handleComposerFocus(focused: boolean) {
@@ -125,40 +131,78 @@ export default function App() {
           }}
         />
       ) : (
-        <div className="app-shell">
-          {tab === "progress" && renderProgress()}
-          {tab === "coach" && (
-            <CoachScreen
-              onComposerFocusChange={handleComposerFocus}
-              incomingMessage={coachDraft}
-              onIncomingHandled={() => setCoachDraft(null)}
-            />
-          )}
-          {tab === "meals" && (
-            <MealsScreen
-              onAskCoach={(message) => {
-                setCoachDraft(message);
-                setTab("coach");
-              }}
-            />
-          )}
-          {tab === "train" && (
-            <TrainScreen
-              onBack={() => setTab(trainReturnTab)}
-              startWorkoutId={trainWorkoutId}
-              onStartConsumed={() => setTrainWorkoutId(null)}
-            />
-          )}
-          {tab === "today" && (
-            <TodayReadinessScreen
-              onBack={() => setTab("progress")}
-              onOpenWorkout={openWorkout}
-              onOpenMeals={() => setTab("meals")}
-              onOpenWeekReview={(week) => setWeekReview(week)}
-            />
-          )}
-          <BottomNavigation activeId={tab} onChange={changeTab} />
-        </div>
+        <MealsLogProvider>
+          <div className="app-shell">
+            {tab === "progress" && renderProgress()}
+            {tab === "coach" &&
+              (coachVariant === "checkin" ? (
+                <DailyCheckInScreen
+                  variant={coachVariant}
+                  onVariantChange={setCoachVariant}
+                  onOpenMealsLog={() => {
+                    setMealsVariant("log");
+                    setTab("meals");
+                  }}
+                />
+              ) : (
+                <CoachScreen
+                  onComposerFocusChange={handleComposerFocus}
+                  incomingMessage={coachDraft}
+                  onIncomingHandled={() => setCoachDraft(null)}
+                  coachVariant={coachVariant}
+                  onCoachVariantChange={setCoachVariant}
+                />
+              ))}
+            {tab === "meals" &&
+              (mealsVariant === "log" ? (
+                <MealsLogScreen
+                  variant={mealsVariant}
+                  onVariantChange={setMealsVariant}
+                  onOpenCheckIn={() => {
+                    setCoachVariant("checkin");
+                    setTab("coach");
+                  }}
+                />
+              ) : (
+                <MealsScreen
+                  onAskCoach={(message) => {
+                    setCoachDraft(message);
+                    setCoachVariant("chat");
+                    setTab("coach");
+                  }}
+                  mealsVariant={mealsVariant}
+                  onMealsVariantChange={setMealsVariant}
+                />
+              ))}
+            {tab === "train" && (
+              <TrainScreen
+                onBack={() => setTab(trainReturnTab)}
+                startWorkoutId={trainWorkoutId}
+                onStartConsumed={() => setTrainWorkoutId(null)}
+              />
+            )}
+            {tab === "home" && (
+              <HomeScreen
+                onContinue={() => setTab("today")}
+                onOpenProgram={() => {
+                  setProgressStack(["profile", "program"]);
+                  setTab("progress");
+                }}
+                onOpenMeals={() => setTab("meals")}
+                onOpenTrain={() => setTab("train")}
+              />
+            )}
+            {tab === "today" && (
+              <TodayReadinessScreen
+                onBack={() => setTab("progress")}
+                onOpenWorkout={openWorkout}
+                onOpenMeals={() => setTab("meals")}
+                onOpenWeekReview={(week) => setWeekReview(week)}
+              />
+            )}
+            <BottomNavigation activeId={tab} onChange={changeTab} />
+          </div>
+        </MealsLogProvider>
       )}
     </DeviceFrame>
   );

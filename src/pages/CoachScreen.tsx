@@ -13,6 +13,7 @@ import CoachMessageBubble from "../components/CoachMessageBubble";
 import CoachQuickAction from "../components/CoachQuickAction";
 import CoachReflectionCard from "../components/CoachReflectionCard";
 import { IconMuffin } from "../components/coachIcons";
+import UiVariantToggle from "../components/UiVariantToggle";
 import {
   createAssistantMessage,
   createUserMessage,
@@ -23,7 +24,9 @@ import {
   type CoachMessage,
   type ReflectionId,
 } from "../services/coachService";
+import type { CoachUiVariant } from "./DailyCheckInScreen";
 import "../styles/coach.css";
+import "../styles/meals-log.css";
 
 const actionIcons = {
   utensils: Utensils,
@@ -37,12 +40,16 @@ type CoachScreenProps = {
   onComposerFocusChange?: (focused: boolean) => void;
   incomingMessage?: string | null;
   onIncomingHandled?: () => void;
+  coachVariant?: CoachUiVariant;
+  onCoachVariantChange?: (next: CoachUiVariant) => void;
 };
 
 export default function CoachScreen({
   onComposerFocusChange,
   incomingMessage,
   onIncomingHandled,
+  coachVariant = "chat",
+  onCoachVariantChange,
 }: CoachScreenProps) {
   const [messages, setMessages] = useState<CoachMessage[]>(initialMessages);
   const [typing, setTyping] = useState(false);
@@ -125,6 +132,19 @@ export default function CoachScreen({
 
   return (
     <div className={`coach-screen${composerFocused ? " is-composing" : ""}`}>
+      {onCoachVariantChange ? (
+        <div className="coach-classic-bar">
+          <UiVariantToggle
+            label="Coach layout"
+            value={coachVariant}
+            onChange={onCoachVariantChange}
+            options={[
+              { id: "chat", label: "Chat" },
+              { id: "checkin", label: "Daily Check-in" },
+            ]}
+          />
+        </div>
+      ) : null}
       <div className="coach-top">
         <CoachHeader />
         <div className="coach-header-rule" aria-hidden="true" />
